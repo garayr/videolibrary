@@ -122,6 +122,21 @@ body.picking { overflow: hidden; }
 .pick:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .pk-card.pk-in { animation: none; } }
 
+/* People links and "More like this" */
+.who { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(95,211,194,.45); text-underline-offset: 3px; }
+.who:hover { color: var(--teal); }
+.who sup { font: 500 9px var(--f-mono); color: var(--teal); margin-left: 2px; }
+.idle .who { pointer-events: none; text-decoration: none; } .idle .who sup { display: none; }
+.like { font: 600 12px var(--f-mono); color: var(--teal); background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0; cursor: pointer; margin-left: auto; }
+.like:hover { color: #fff; }
+.why { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--teal); }
+.rel { z-index: 45; }
+.rel .pk-inner { width: min(1240px, 100%); }
+.rel-nav { display: flex; gap: 14px; align-items: center; }
+.rel-head h2 { margin: 0; font: 900 clamp(34px, 6vw, 72px)/.95 var(--f-display); text-transform: uppercase; color: #fff3f0; text-shadow: 0 0 8px var(--neon), 0 0 26px rgba(255,74,61,.5); overflow-wrap: break-word; }
+.rel-head p { margin: 8px 0 0; font: 400 13px var(--f-mono); color: var(--muted); }
+.rel .grid { padding-block: 4px 30px; }
+
 /* Grid of tape boxes */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; padding-block: 22px 60px; }
 .card { --era: var(--era-90); position: relative; display: flex; flex-direction: column; min-width: 0;
@@ -256,12 +271,20 @@ body.idling > .sign, body.idling > .aisles, body.idling > .bar, body.idling > ma
   <div class="grid" id="grid"></div>
 </main>
 
+<div class="pk rel" id="rel" hidden role="dialog" aria-modal="true" aria-labelledby="relTitle">
+  <div class="pk-inner">
+    <div class="pk-top"><div class="rel-nav"><button class="linkbtn" id="relBack" type="button" hidden>‹ Back</button><span id="relEyebrow"></span></div><button class="pk-x" id="relClose" type="button" aria-label="Close">✕</button></div>
+    <div class="rel-head"><h2 id="relTitle"></h2><p id="relSub"></p></div>
+    <div class="grid" id="relGrid"></div>
+  </div>
+</div>
+
 <div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle">
   <div class="pk-inner">
     <div class="pk-top"><span id="pkTitle">Tonight's pick</span><button class="pk-x" id="pkClose" type="button" aria-label="Close">✕</button></div>
     <div class="pk-moods" id="pkMoods" role="group" aria-label="What are you in the mood for?"></div>
     <div class="pk-stage"><div class="idle-card pk-card" id="pkCard" aria-live="polite"></div></div>
-    <div class="pk-foot"><button class="pick" id="pkAgain" type="button">Spin again</button><span class="pk-count" id="pkCount"></span><button class="linkbtn" id="pkForget" type="button">Forget recent picks</button></div>
+    <div class="pk-foot"><button class="pick" id="pkAgain" type="button">Spin again</button><button class="linkbtn" id="pkLike" type="button">More like this</button><span class="pk-count" id="pkCount"></span><button class="linkbtn" id="pkForget" type="button">Forget recent picks</button></div>
   </div>
 </div>
 
@@ -332,7 +355,7 @@ function setup() {
   render();
 }
 
-function card(f) {
+function card(f, why) {
   const imdb = "https://www.imdb.com/find/?q=" + encodeURIComponent(f.t + (f.y ? " " + f.y : "")) + "&s=tt";
   const decade = decadeOf(f.y);
   const crit = f.rt == null
@@ -341,19 +364,21 @@ function card(f) {
   const aud = f.pc == null
     ? `<span class="sc"><span class="k">Audience</span> <span class="pending" title="No audience score yet">n/a</span></span>`
     : `<span class="sc" title="Rotten Tomatoes Popcornmeter"><span class="k">Audience</span> ${f.pc}%</span>`;
-  return `<article class="card ${eraClass(f.y)}">
+  return `<article class="card ${eraClass(f.y)}" data-i="${ITEM_IX.get(f)}">
     <div class="strip"><span>${decade ? decade + "s" : "Year tbc"}</span><span class="fmt fmt-${(f.fmt || FORMAT[f.sec] || "").toLowerCase().replace("-", "").replace(" 3d", "")}">${f.fmt || FORMAT[f.sec] || ""}</span></div>
     <div class="body">
       ${f.set && aisle.id !== "boxsets" ? `<div class="from">From ${esc(f.set)}</div>` : ""}
+      ${typeof why === "string" ? `<div class="why">${esc(why)}</div>` : ""}
       <h3 class="title">${esc(f.t)}</h3>
-      <div class="meta">${[f.yrs || f.y ? `<b>${esc(f.yrs || f.y)}</b>` : "", f.m ? `${f.m} min` : "", f.d ? `${f.role ? esc(f.role.toLowerCase()) : "dir."} ${esc(f.d)}` : ""].filter(Boolean).join(" · ")}</div>
-      ${f.c.length ? `<div class="cast"><span>${CASTLABEL[f.sec] || "Starring"}</span> ${esc(f.c.join(", "))}</div>` : ""}
+      <div class="meta">${[f.yrs || f.y ? `<b>${esc(f.yrs || f.y)}</b>` : "", f.m ? `${f.m} min` : "", f.d ? `${f.role ? esc(f.role.toLowerCase()) : "dir."} ${who(f.d)}` : ""].filter(Boolean).join(" · ")}</div>
+      ${f.c.length ? `<div class="cast"><span>${CASTLABEL[f.sec] || "Starring"}</span> ${f.c.map(who).join(", ")}</div>` : ""}
       <p class="syn">${esc(f.s)}</p>
       ${f.n ? `<div class="note">${esc(f.n)}</div>` : ""}
     </div>
     <div class="foot">
       <span class="scores">${crit}${aud}</span>
       ${f.g.map((g) => `<span class="chip">${esc(g)}</span>`).join("")}
+      <button type="button" class="like" data-like="${ITEM_IX.get(f)}">More like this</button>
       <a class="imdb" href="${imdb}" target="_blank" rel="noopener">IMDb ↗</a>
     </div>
   </article>`;
@@ -423,13 +448,13 @@ function renderMoods() {
   $("#pkMoods").innerHTML = MOODS.map((m) => `<button type="button" class="pk-mood" data-mood="${m.id}" aria-pressed="${m.id === mood}">${esc(m.name)}</button>`).join("");
 }
 function spin() {
-  clearTimeout(spinTimer);
+  clearTimeout(spinTimer); pkCurrent = null;
   const { all, fresh, skipped } = candidates(), box = $("#pkCard"), again = $("#pkAgain");
   $("#pkCount").textContent = all.length ? `${all.length} to choose from${skipped ? ` · skipping ${skipped} recent pick${skipped === 1 ? "" : "s"}` : ""}` : "";
   if (!all.length) { box.removeAttribute("aria-busy"); box.className = "idle-card pk-card"; box.innerHTML = '<p class="pk-empty">Nothing on the shelf fits that. Try another mood.</p>'; return; }
   const f = fresh[Math.floor(Math.random() * fresh.length)];
   remember(f);
-  const reveal = () => { box.removeAttribute("aria-busy"); box.className = "idle-card pk-card pk-in " + eraClass(f.y); box.innerHTML = idleSlide(f); again.disabled = false; };
+  const reveal = () => { box.removeAttribute("aria-busy"); box.className = "idle-card pk-card pk-in " + eraClass(f.y); box.innerHTML = idleSlide(f); again.disabled = false; pkCurrent = f; };
   if (reduced() || all.length < 2) { reveal(); return; }
   again.disabled = true; box.setAttribute("aria-busy", "true"); box.className = "idle-card pk-card spinning";
   const steps = 24; let n = 0;
@@ -442,14 +467,73 @@ function spin() {
   step();
 }
 function openPick() { lastFocus = document.activeElement; renderMoods(); $("#pk").hidden = false; document.body.classList.add("picking"); spin(); $("#pkClose").focus(); }
-function closePick() { clearTimeout(spinTimer); $("#pk").hidden = true; document.body.classList.remove("picking"); $("#pkAgain").disabled = false; (lastFocus || $("#pick")).focus(); }
+function closePick() { clearTimeout(spinTimer); $("#pk").hidden = true; lockPage(); $("#pkAgain").disabled = false; (lastFocus || $("#pick")).focus(); }
 ["#q", "#genre", "#decade", "#director", "#sort"].forEach((s) => $(s).addEventListener("input", render));
 $("#pick").addEventListener("click", openPick);
 $("#pkAgain").addEventListener("click", spin);
 $("#pkClose").addEventListener("click", closePick);
 $("#pkMoods").addEventListener("click", (e) => { const b = e.target.closest("[data-mood]"); if (!b) return; mood = b.dataset.mood; renderMoods(); spin(); });
 $("#pkForget").addEventListener("click", () => { try { localStorage.removeItem(RECENT_KEY); } catch (e) {} spin(); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#pk").hidden && $("#idle").hidden) closePick(); });
+
+// People pages and "More like this"
+const ITEM_IX = new Map(ITEMS.map((f, i) => [f, i]));
+const PEOPLE = new Map();
+let pkCurrent = null, relStack = [];
+ITEMS.forEach((f) => { if (f.ph) return; new Set([f.d, ...f.c].filter(Boolean)).forEach((n) => {
+  const l = PEOPLE.get(n) || []; if (!l.some((g) => keyOf(g) === keyOf(f))) l.push(f); PEOPLE.set(n, l); }); });
+function who(n) {
+  const k = (PEOPLE.get(n) || []).length;
+  return k > 1 ? `<button type="button" class="who" data-person="${esc(n)}" title="All ${k} in your library">${esc(n)}<sup>${k}</sup></button>` : esc(n);
+}
+function similar(f) {
+  const dec = decadeOf(f.y), mine = new Set([f.d, ...f.c].filter(Boolean)), seen = new Set([keyOf(f)]), out = [];
+  ITEMS.forEach((g) => {
+    if (g.ph || seen.has(keyOf(g))) return;
+    const sameD = !!f.d && g.d === f.d;
+    const shared = [...new Set([g.d, ...g.c].filter(Boolean))].filter((n) => mine.has(n) && !(sameD && n === f.d));
+    const genres = g.g.filter((x) => f.g.includes(x)), sameDec = dec && decadeOf(g.y) === dec;
+    const score = (sameD ? 4 : 0) + shared.length * 3 + genres.length + (sameDec ? 0.5 : 0);
+    if (score < 1) return;
+    const why = [sameD ? `Also ${(g.role || "directed by").toLowerCase()} ${f.d}` : "", shared.length ? `With ${shared.slice(0, 3).join(", ")}` : ""].filter(Boolean);
+    if (!why.length) why.push(genres.join(" / ") + (sameDec ? ` · ${dec}s` : ""));
+    seen.add(keyOf(g)); out.push({ g, score, why: why.join(" · ") });
+  });
+  return out.sort((a, b) => b.score - a.score || (b.g.rt || 0) - (a.g.rt || 0)).slice(0, 12);
+}
+function lockPage() { document.body.classList.toggle("picking", !$("#pk").hidden || !$("#rel").hidden); }
+function drawRel() {
+  const v = relStack[relStack.length - 1];
+  if (v.person) {
+    const films = (PEOPLE.get(v.person) || []).slice().sort((a, b) => (a.y || 0) - (b.y || 0) || sortKey(a.t).localeCompare(sortKey(b.t)));
+    const behind = films.filter((f) => f.d === v.person).length, on = films.filter((f) => f.c.includes(v.person)).length;
+    $("#relEyebrow").textContent = "In your library";
+    $("#relTitle").textContent = v.person;
+    $("#relSub").textContent = [`${films.length} title${films.length === 1 ? "" : "s"}, oldest first`, behind ? `${behind} behind the camera` : "", on ? `${on} on screen` : ""].filter(Boolean).join(" · ");
+    $("#relGrid").innerHTML = films.map((f) => card(f)).join("");
+  } else {
+    const f = ITEMS[v.like], sims = similar(f);
+    $("#relEyebrow").textContent = "More like this";
+    $("#relTitle").textContent = f.t;
+    $("#relSub").textContent = sims.length ? "From your shelves, closest matches first" : "Nothing else on your shelves is much like this one.";
+    $("#relGrid").innerHTML = sims.map((s) => card(s.g, s.why)).join("");
+  }
+  $("#relBack").hidden = relStack.length < 2;
+  $("#rel").hidden = false; lockPage(); $("#rel").scrollTop = 0; $("#relClose").focus();
+}
+function relOpen(view) { if ($("#rel").hidden) relStack = []; relStack.push(view); drawRel(); }
+function relClose() { relStack = []; $("#rel").hidden = true; lockPage(); }
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#idle")) return;
+  const p = e.target.closest("[data-person]"); if (p) { relOpen({ person: p.dataset.person }); return; }
+  const l = e.target.closest("[data-like]"); if (l) relOpen({ like: +l.dataset.like });
+});
+$("#pkLike").addEventListener("click", () => { if (pkCurrent) relOpen({ like: ITEM_IX.get(pkCurrent) }); });
+$("#relClose").addEventListener("click", relClose);
+$("#relBack").addEventListener("click", () => { relStack.pop(); drawRel(); });
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !$("#idle").hidden) return;
+  if (!$("#rel").hidden) relClose(); else if (!$("#pk").hidden) closePick();
+});
 setup();
 
 // Idle "now showing" mode: starts after 3 minutes untouched, or from the button.
@@ -464,8 +548,8 @@ function idleSlide(f) {
   const where = f.set ? `From ${esc(f.set)}` : f.sec === "dvd" || f.sec === "bluray" ? "Film" : (SECTIONS.find((s) => s.match && s.id === f.sec) || {}).name || "";
   return `<div class="eyebrow">${esc(where)}${fmt ? " · " + esc(fmt) : ""}${decade ? " · " + decade + "s" : ""}</div>
     <h2 class="${f.t.length > 40 ? "xlong" : f.t.length > 18 ? "long" : ""}">${esc(f.t)}</h2>
-    <div class="meta">${[f.yrs || f.y ? `<b>${esc(f.yrs || f.y)}</b>` : "", f.m ? `${f.m} min` : "", f.d ? `${f.role ? esc(f.role.toLowerCase()) : "dir."} ${esc(f.d)}` : ""].filter(Boolean).join(" · ")}</div>
-    ${f.c.length ? `<div class="cast"><span>${CASTLABEL[f.sec] || "Starring"}</span> ${esc(f.c.join(", "))}</div>` : ""}
+    <div class="meta">${[f.yrs || f.y ? `<b>${esc(f.yrs || f.y)}</b>` : "", f.m ? `${f.m} min` : "", f.d ? `${f.role ? esc(f.role.toLowerCase()) : "dir."} ${who(f.d)}` : ""].filter(Boolean).join(" · ")}</div>
+    ${f.c.length ? `<div class="cast"><span>${CASTLABEL[f.sec] || "Starring"}</span> ${f.c.map(who).join(", ")}</div>` : ""}
     <p class="syn">${esc(f.s || "")}</p>
     ${scores ? `<div class="scores">${scores}</div>` : ""}`;
 }
