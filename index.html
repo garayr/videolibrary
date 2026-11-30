@@ -334,7 +334,6 @@ $("#aisles").addEventListener("click", (e) => {
   aisle = SECTIONS.find((s) => s.id === b.dataset.id);
   try { localStorage.setItem("gvl-aisle", aisle.id); } catch (err) {}
   history.replaceState(null, "", "#" + aisle.id);
-  $("#tonight").hidden = true;
   setup();
 });
 
