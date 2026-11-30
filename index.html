@@ -94,6 +94,34 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -1;
 .linkbtn { background: none; border: 0; color: var(--teal); font: 500 13px var(--f-mono); cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
 .tonight .card { max-width: 640px; box-shadow: 0 0 0 1px var(--neon), 0 0 32px rgba(255,74,61,.35); }
 
+/* Tonight's pick: full-screen reveal with a spinning reel and mood buttons */
+.pk { position: fixed; inset: 0; z-index: 40; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: radial-gradient(ellipse at 50% 30%, rgba(20,40,42,.84), rgba(4,10,11,.97) 75%);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  padding: max(18px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.pk[hidden] { display: none; }
+body.picking { overflow: hidden; }
+.pk-inner { width: min(920px, 100%); margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 18px; }
+.pk-top { display: flex; justify-content: space-between; align-items: center; font: 500 13px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--teal); }
+.pk-x { background: none; border: 1px solid var(--line); color: var(--text); width: 44px; height: 44px; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; }
+.pk-x:hover { border-color: var(--teal); color: var(--teal); }
+.pk-moods { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-mood { font: 500 13px var(--f-mono); color: var(--text); background: rgba(13,26,28,.7); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.pk-mood:hover { border-color: var(--teal); }
+.pk-mood[aria-pressed="true"] { color: #1a0605; background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px rgba(255,74,61,.5); }
+.pk-stage { flex: 1; min-height: min(56vh, 520px); padding-top: clamp(8px, 4vh, 40px); }
+.pk-card { width: 100%; }
+.pk-card.spinning .eyebrow { color: var(--teal); }
+.pk-card.spinning h2 { font-size: clamp(36px, 6.5vw, 84px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.pk-card.pk-in { animation: pkIn .5s ease both; }
+@keyframes pkIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.pk-empty { font: 500 18px var(--f-body); color: var(--muted); }
+.pk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-bottom: 8px; }
+.pk-count { font: 400 12px var(--f-mono); color: var(--muted); }
+.pk-foot .linkbtn { margin-left: auto; }
+.pick:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .pk-card.pk-in { animation: none; } }
+
 /* Grid of tape boxes */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; padding-block: 22px 60px; }
 .card { --era: var(--era-90); position: relative; display: flex; flex-direction: column; min-width: 0;
@@ -225,12 +253,17 @@ body.idling > .sign, body.idling > .aisles, body.idling > .bar, body.idling > ma
 </div>
 
 <main class="wrap">
-  <section class="tonight" id="tonight" hidden aria-live="polite">
-    <div class="tonight-head"><h2>Tonight's pick</h2><button class="linkbtn" id="again" type="button">Pick again</button><button class="linkbtn" id="clearpick" type="button">Hide</button></div>
-    <div id="tonightCard"></div>
-  </section>
   <div class="grid" id="grid"></div>
 </main>
+
+<div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="pk-inner">
+    <div class="pk-top"><span id="pkTitle">Tonight's pick</span><button class="pk-x" id="pkClose" type="button" aria-label="Close">✕</button></div>
+    <div class="pk-moods" id="pkMoods" role="group" aria-label="What are you in the mood for?"></div>
+    <div class="pk-stage"><div class="idle-card pk-card" id="pkCard" aria-live="polite"></div></div>
+    <div class="pk-foot"><button class="pick" id="pkAgain" type="button">Spin again</button><span class="pk-count" id="pkCount"></span><button class="linkbtn" id="pkForget" type="button">Forget recent picks</button></div>
+  </div>
+</div>
 
 <div class="idle" id="idle" hidden role="dialog" aria-label="Now showing">
   <div class="idle-top"><span>Gaz's Video Library · Now showing</span>
@@ -362,16 +395,61 @@ function render() {
   $("#grid").innerHTML = html || '<p class="empty">Nothing on the shelf matches that. Try clearing a filter.</p>';
   $("#count").textContent = `Showing ${real.length} of ${pool().filter((f) => !f.ph).length}`;
 }
-function pick() {
-  const list = current().filter((f) => !f.ph); if (!list.length) return;
-  const f = list[Math.floor(Math.random() * list.length)];
-  $("#tonightCard").innerHTML = card(f); $("#tonight").hidden = false;
-  $("#tonight").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+// Tonight's pick: full-screen reveal, spinning reel, mood buttons, and no repeats on this device.
+const MOODS = [
+  { id: "screen", name: "What's on screen", test: null },
+  { id: "any", name: "Surprise me", test: () => true },
+  { id: "short", name: "Under 2 hours", test: (f) => f.m && f.m < 120 },
+  { id: "rated", name: "Critics' 85%+", test: (f) => f.rt != null && f.rt >= 85 && f.rn >= 3 },
+  { id: "old", name: "Before 1980", test: (f) => f.y && f.y < 1980 },
+  { id: "comedy", name: "Comedy", test: (f) => f.g.includes("Comedy") },
+  { id: "crime", name: "Crime & thrillers", test: (f) => f.g.includes("Crime") || f.g.includes("Thriller") },
+  { id: "horror", name: "Horror", test: (f) => f.g.includes("Horror") },
+];
+const RECENT_KEY = "gvl-recent-picks", RECENT_MAX = 40;
+let mood = "screen", spinTimer = null, lastFocus = null;
+const keyOf = (f) => f.t + "|" + (f.y || "");
+function recentPicks() { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch (e) { return []; } }
+function remember(f) { try { const r = recentPicks().filter((k) => k !== keyOf(f)); r.unshift(keyOf(f)); localStorage.setItem(RECENT_KEY, JSON.stringify(r.slice(0, RECENT_MAX))); } catch (e) {} }
+function candidates() {
+  const m = MOODS.find((x) => x.id === mood) || MOODS[0];
+  const all = m.test ? ITEMS.filter((f) => !f.ph && m.test(f)) : current().filter((f) => !f.ph);
+  const r = recentPicks(), seen = new Set(r);
+  let fresh = all.filter((f) => !seen.has(keyOf(f)));
+  if (!fresh.length) fresh = all.length > 1 ? all.filter((f) => keyOf(f) !== r[0]) : all;
+  return { all, fresh, skipped: all.length - all.filter((f) => !seen.has(keyOf(f))).length };
 }
+function renderMoods() {
+  $("#pkMoods").innerHTML = MOODS.map((m) => `<button type="button" class="pk-mood" data-mood="${m.id}" aria-pressed="${m.id === mood}">${esc(m.name)}</button>`).join("");
+}
+function spin() {
+  clearTimeout(spinTimer);
+  const { all, fresh, skipped } = candidates(), box = $("#pkCard"), again = $("#pkAgain");
+  $("#pkCount").textContent = all.length ? `${all.length} to choose from${skipped ? ` · skipping ${skipped} recent pick${skipped === 1 ? "" : "s"}` : ""}` : "";
+  if (!all.length) { box.removeAttribute("aria-busy"); box.className = "idle-card pk-card"; box.innerHTML = '<p class="pk-empty">Nothing on the shelf fits that. Try another mood.</p>'; return; }
+  const f = fresh[Math.floor(Math.random() * fresh.length)];
+  remember(f);
+  const reveal = () => { box.removeAttribute("aria-busy"); box.className = "idle-card pk-card pk-in " + eraClass(f.y); box.innerHTML = idleSlide(f); again.disabled = false; };
+  if (reduced() || all.length < 2) { reveal(); return; }
+  again.disabled = true; box.setAttribute("aria-busy", "true"); box.className = "idle-card pk-card spinning";
+  const steps = 24; let n = 0;
+  const step = () => {
+    const g = all[Math.floor(Math.random() * all.length)];
+    box.innerHTML = `<div class="eyebrow">Spinning the reel…</div><h2>${esc(g.t)}</h2>`;
+    n++;
+    spinTimer = n >= steps ? setTimeout(reveal, 280) : setTimeout(step, 45 + Math.pow(n / steps, 2.2) * 330);
+  };
+  step();
+}
+function openPick() { lastFocus = document.activeElement; renderMoods(); $("#pk").hidden = false; document.body.classList.add("picking"); spin(); $("#pkClose").focus(); }
+function closePick() { clearTimeout(spinTimer); $("#pk").hidden = true; document.body.classList.remove("picking"); $("#pkAgain").disabled = false; (lastFocus || $("#pick")).focus(); }
 ["#q", "#genre", "#decade", "#director", "#sort"].forEach((s) => $(s).addEventListener("input", render));
-$("#pick").addEventListener("click", pick);
-$("#again").addEventListener("click", pick);
-$("#clearpick").addEventListener("click", () => { $("#tonight").hidden = true; });
+$("#pick").addEventListener("click", openPick);
+$("#pkAgain").addEventListener("click", spin);
+$("#pkClose").addEventListener("click", closePick);
+$("#pkMoods").addEventListener("click", (e) => { const b = e.target.closest("[data-mood]"); if (!b) return; mood = b.dataset.mood; renderMoods(); spin(); });
+$("#pkForget").addEventListener("click", () => { try { localStorage.removeItem(RECENT_KEY); } catch (e) {} spin(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#pk").hidden && $("#idle").hidden) closePick(); });
 setup();
 
 // Idle "now showing" mode: starts after 3 minutes untouched, or from the button.
