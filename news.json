@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T01:28+00:00",
+ "updated": "2026-12-30T08:30+00:00",
  "items": [
   {
    "src": "UK",
@@ -8,13 +8,13 @@
   },
   {
    "src": "World",
-   "title": "US defends attack on Cuba after fierce criticism from China and Russia at emergency UN meeting",
+   "title": "Trump says US talking to Cuba 'on daily basis' after strikes",
    "link": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "Sussex",
-   "title": "Motorcyclist dies in three-vehicle crash",
-   "link": "https://www.bbc.co.uk/news/articles/cmlyy8z75klqo?at_medium=RSS&at_campaign=rss"
+   "title": "Cold weather health alert issued across South East",
+   "link": "https://www.bbc.co.uk/news/articles/ck4ggm7d0erpo?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "Sport",
@@ -28,53 +28,13 @@
   },
   {
    "src": "World",
-   "title": "Cubans tell of anxiety and fears over what could follow US strikes",
-   "link": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss"
+   "title": "Cuba backlash puts distance between US and European allies",
+   "link": "https://www.bbc.co.uk/news/videos/cvgll0pk1pzzo?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "Sussex",
-   "title": "Spend on temporary housing doubles in five years",
-   "link": "https://www.bbc.co.uk/news/articles/ckj05nlvvl0vo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sport",
-   "title": "'Passports out for Farke' - why Leeds fans are dreaming of Europe",
-   "link": "https://www.bbc.co.uk/sport/football/articles/cqrkkn8jzlgpo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "UK",
-   "title": "'Giant of Northern Soul' DJ Russ Winstanley dies",
-   "link": "https://www.bbc.co.uk/news/articles/cm1dd4z990keo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "World",
-   "title": "Google says cutting-edge AI code stolen in Christmas hack",
-   "link": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sussex",
-   "title": "Urgent blood drive over critical stock levels",
-   "link": "https://www.bbc.co.uk/news/articles/cx1ll4l4dvddo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sport",
-   "title": "Spurs on the up but De Zerbi must fix obvious striker flaw",
-   "link": "https://www.bbc.co.uk/sport/football/articles/cm3vvw70lek6o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "UK",
-   "title": "Snow and ice warnings for parts of UK as colder weather set to arrive",
-   "link": "https://www.bbc.co.uk/weather/articles/cwe88v2qr2y5o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "World",
-   "title": "Democrats push war powers measure after Trump's strikes on Cuba",
-   "link": "https://www.bbc.co.uk/news/articles/cwe99ne5gngdo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sussex",
-   "title": "British couple in Iran sign letter appealing for help",
-   "link": "https://www.bbc.co.uk/news/articles/c63ee1yv4gy0o?at_medium=RSS&at_campaign=rss"
+   "title": "Through something utterly traumatic, I found a true passion",
+   "link": "https://www.bbc.co.uk/news/articles/cxr5gpmpjm83o?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "Sport",
@@ -83,8 +43,48 @@
   },
   {
    "src": "UK",
-   "title": "Billionaire's staff cottages plans branded 'feudal'",
-   "link": "https://www.bbc.co.uk/news/articles/cr2kkgql1k2do?at_medium=RSS&at_campaign=rss"
+   "title": "'Giant of Northern Soul' DJ Russ Winstanley dies",
+   "link": "https://www.bbc.co.uk/news/articles/cm1dd4z990keo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "World",
+   "title": "Cubans tell of anxiety and fears over what could follow US strikes",
+   "link": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sussex",
+   "title": "The biggest sporting stories in Sussex in 2026",
+   "link": "https://www.bbc.co.uk/news/articles/cw0k6kj13y31o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sport",
+   "title": "Leeds fans dreaming of Europe after hammering Hull to reach top four",
+   "link": "https://www.bbc.co.uk/sport/football/articles/cqrkkn8jzlgpo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "UK",
+   "title": "Snow and ice warnings for parts of UK as colder weather set to arrive",
+   "link": "https://www.bbc.co.uk/weather/articles/cwe88v2qr2y5o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "World",
+   "title": "Google says cutting-edge AI code stolen in Christmas hack",
+   "link": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sussex",
+   "title": "Motorcyclist dies in three-vehicle crash",
+   "link": "https://www.bbc.co.uk/news/articles/cmlyy8z75klqo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sport",
+   "title": "Spurs on the up but De Zerbi must fix obvious striker flaw",
+   "link": "https://www.bbc.co.uk/sport/football/articles/cm3vvw70lek6o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "UK",
+   "title": "Newly released government files show concerns over George Best's funeral funding",
+   "link": "https://www.bbc.co.uk/news/articles/cry88nx8y7nqo?at_medium=RSS&at_campaign=rss"
   }
  ]
 }
