@@ -1,6 +1,26 @@
 {
- "updated": "2027-01-01T07:29+00:00",
+ "updated": "2027-01-01T15:59+00:00",
  "items": [
+  {
+   "src": "UK",
+   "title": "Energy bills rise for millions as price cap jumps by 26%",
+   "link": "https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "World",
+   "title": "Raúl Castro says Cuba will 'overcome obstacles' as Trump says Castros could leave country",
+   "link": "https://www.bbc.co.uk/news/articles/c6d99l5721g3o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sussex",
+   "title": "Summer impact still being felt on water supplies",
+   "link": "https://www.bbc.co.uk/news/articles/cm9qqw5zg2n4o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sport",
+   "title": "Now not the time for Shaw and Maguire contract talks - Pochettino",
+   "link": "https://www.bbc.co.uk/sport/football/articles/c6geenzn487zo?at_medium=RSS&at_campaign=rss"
+  },
   {
    "src": "UK",
    "title": "Watch: Fireworks, drones and bell tolling at new year celebrations across the world",
@@ -8,8 +28,8 @@
   },
   {
    "src": "World",
-   "title": "At least 60 dead after avalanche buries Kashmir village",
-   "link": "https://www.bbc.co.uk/news/articles/cw0778394981o?at_medium=RSS&at_campaign=rss"
+   "title": "News of Kashmir avalanche did not reach outside world for days, locals tell BBC",
+   "link": "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "Sussex",
@@ -18,28 +38,8 @@
   },
   {
    "src": "Sport",
-   "title": "The men's footballers who could be on the move in January",
-   "link": "https://www.bbc.co.uk/sport/football/articles/cmrllk63201no?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "UK",
-   "title": "Energy bills rise for millions as new price cap kicks in",
-   "link": "https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "World",
-   "title": "Trump raises US auto tariffs on Canada in trade war escalation",
-   "link": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sussex",
-   "title": "Man hit by car outside train station dies",
-   "link": "https://www.bbc.co.uk/news/articles/cj4gg3v4ndx3o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sport",
-   "title": "Real Madrid agree to sign Gabriel, 16, on three-year deal",
-   "link": "https://www.bbc.co.uk/sport/football/articles/cjy566g6ggvro?at_medium=RSS&at_campaign=rss"
+   "title": "Cheltenham's New Year's Day meet abandoned after rain and snow",
+   "link": "https://www.bbc.co.uk/sport/horse-racing/articles/c6e3391nzdp2o?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "UK",
@@ -48,8 +48,28 @@
   },
   {
    "src": "World",
-   "title": "'The toughest year for Cubans' - BBC reports from Havana",
-   "link": "https://www.bbc.co.uk/news/videos/crx22yjz8q5eo?at_medium=RSS&at_campaign=rss"
+   "title": "Israeli attacks kill 14 Palestinians in Gaza, medics and witnesses say",
+   "link": "https://www.bbc.co.uk/news/articles/cmzxx0gyj8k0o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sussex",
+   "title": "Pedestrian dies two days after being hit by car",
+   "link": "https://www.bbc.co.uk/news/articles/c6kgg7nl7k5go?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "Sport",
+   "title": "Patterson-White can handle decider - Atkinson",
+   "link": "https://www.bbc.co.uk/sport/cricket/articles/cqz00drllv9ro?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "UK",
+   "title": "Teen dies after car carrying seven people crashes",
+   "link": "https://www.bbc.co.uk/news/articles/cvzeeln1w4x8o?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "src": "World",
+   "title": "'Every step we take is a victory': One year on from deadly Swiss ski resort fire",
+   "link": "https://www.bbc.co.uk/news/articles/cmy44k8v3pk1o?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "Sussex",
@@ -58,28 +78,8 @@
   },
   {
    "src": "Sport",
-   "title": "Everton to open talks with Espanyol striker Fernandez",
-   "link": "https://www.bbc.co.uk/sport/football/articles/ckm225d7mn31o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "UK",
-   "title": "Two arrested after man dies in Slough triple stabbing",
-   "link": "https://www.bbc.co.uk/news/articles/cm4gg7g9n3v7o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "World",
-   "title": "Trump says US working to get stranded Americans out of Cuba",
-   "link": "https://www.bbc.co.uk/news/articles/c6d99l5721g3o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sussex",
-   "title": "Travel alert as New Year's Day snow forecast",
-   "link": "https://www.bbc.co.uk/news/articles/cmd66jw1nxp2o?at_medium=RSS&at_campaign=rss"
-  },
-  {
-   "src": "Sport",
-   "title": "Tribe could have lost some sight in right eye without Christmas operation",
-   "link": "https://www.bbc.co.uk/sport/cricket/articles/cjzxx150rrpwo?at_medium=RSS&at_campaign=rss"
+   "title": "We discussed following legends - Maresca on Moyes chat",
+   "link": "https://www.bbc.co.uk/sport/football/articles/c6r77zny7jd7o?at_medium=RSS&at_campaign=rss"
   },
   {
    "src": "UK",
